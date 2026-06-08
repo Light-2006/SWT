@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kiểm thử dựa trên trạng thái – 10 Bài tập</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
+
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #1c2330;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --accent3: #f78166;
+    --accent4: #d2a8ff;
+    --accent5: #ffa657;
+    --accent6: #79c0ff;
+    --yellow: #e3b341;
+    --tc-pass: #1a3a2a;
+    --tc-fail: #3a1a1a;
+    --tc-pass-border: #3fb950;
+    --tc-fail-border: #f78166;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Be Vietnam Pro', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    font-size: 14px;
+  }
+
+  /* NAV */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(13,17,23,0.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    overflow-x: auto;
+    height: 48px;
+  }
+  nav a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+    transition: all .2s;
+  }
+  nav a:hover { color: var(--text); background: var(--surface2); }
+  nav .logo {
+    font-weight: 800;
+    color: var(--accent);
+    font-size: 14px;
+    margin-right: 12px;
+    white-space: nowrap;
+    text-decoration: none;
+  }
+
+  /* HERO */
+  .hero {
+    text-align: center;
+    padding: 60px 24px 40px;
+    background: linear-gradient(180deg, #161b22 0%, var(--bg) 100%);
+    border-bottom: 1px solid var(--border);
+  }
+  .hero h1 { font-size: 2.2rem; font-weight: 800; color: var(--text); margin-bottom: 8px; }
+  .hero p { color: var(--muted); font-size: 1rem; }
+  .badge-row { display: flex; gap: 8px; justify-content: center; margin-top: 16px; flex-wrap: wrap; }
+  .badge { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 20px; border: 1px solid; }
+
+  /* EXERCISE SECTIONS */
+  .exercises { max-width: 1100px; margin: 0 auto; padding: 32px 24px; }
+
+  .ex-section {
+    margin-bottom: 64px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .ex-header {
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .ex-num {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 16px;
+    flex-shrink: 0;
+  }
+  .ex-title { font-size: 1.15rem; font-weight: 700; }
+  .ex-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .ex-body { padding: 24px; display: flex; flex-direction: column; gap: 28px; }
+
+  /* SECTION LABELS */
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* DIAGRAM */
+  .diagram-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    overflow-x: auto;
+    text-align: center;
+  }
+  .diagram-wrap svg { max-width: 100%; height: auto; }
+
+  /* TRANSITION TABLE */
+  .table-wrap { overflow-x: auto; border-radius: 8px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; }
+  thead { background: var(--surface2); }
+  thead th {
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  tbody tr { border-bottom: 1px solid var(--border); transition: background .15s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--surface2); }
+  tbody td { padding: 9px 14px; font-size: 13px; }
+  .state-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    font-family: 'JetBrains Mono', monospace;
+    white-space: nowrap;
+  }
+  .out-ok { color: var(--accent2); font-size: 12px; }
+  .out-err { color: var(--accent3); font-size: 12px; }
+  .out-info { color: var(--accent); font-size: 12px; }
+
+  /* TEST CASES */
+  .tc-grid { display: flex; flex-direction: column; gap: 10px; }
+  .tc-card {
+    border-radius: 8px;
+    border: 1px solid;
+    overflow: hidden;
+  }
+  .tc-card.pass { border-color: var(--tc-pass-border); }
+  .tc-card.fail { border-color: var(--tc-fail-border); }
+  .tc-card.warn { border-color: var(--yellow); }
+  .tc-head {
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .tc-card.pass .tc-head { background: var(--tc-pass); color: var(--accent2); }
+  .tc-card.fail .tc-head { background: var(--tc-fail); color: var(--accent3); }
+  .tc-card.warn .tc-head { background: #2a2010; color: var(--yellow); }
+  .tc-body { padding: 10px 14px; background: var(--surface); font-size: 12.5px; }
+  .tc-row { display: flex; gap: 8px; margin-bottom: 5px; }
+  .tc-row:last-child { margin-bottom: 0; }
+  .tc-label { font-weight: 600; color: var(--muted); min-width: 110px; font-size: 11px; text-transform: uppercase; flex-shrink: 0; }
+  .tc-val { color: var(--text); }
+  .tc-id { font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+  .tag { display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 10px; font-weight: 700; }
+  .tag-pass { background: #1a3a2a; color: var(--accent2); }
+  .tag-fail { background: #3a1a1a; color: var(--accent3); }
+  .tag-warn { background: #2a2010; color: var(--yellow); }
+
+  /* COLOR THEMES FOR EXERCISES */
+  .t1 { background: linear-gradient(135deg, #1c2330, #1a2035); }
+  .n1 { background: #0d6efd22; color: #58a6ff; border-color: #58a6ff44; }
+  .t2 { background: linear-gradient(135deg, #1c2330, #1a2522); }
+  .n2 { background: #3fb95022; color: #3fb950; border-color: #3fb95044; }
+  .t3 { background: linear-gradient(135deg, #1c2330, #251a22); }
+  .n3 { background: #d2a8ff22; color: #d2a8ff; border-color: #d2a8ff44; }
+  .t4 { background: linear-gradient(135deg, #1c2330, #251f1a); }
+  .n4 { background: #ffa65722; color: #ffa657; border-color: #ffa65744; }
+  .t5 { background: linear-gradient(135deg, #1c2330, #1a2530); }
+  .n5 { background: #79c0ff22; color: #79c0ff; border-color: #79c0ff44; }
+  .t6 { background: linear-gradient(135deg, #1c2330, #251a25); }
+  .n6 { background: #f78166aa; color: #f78166; background: #f7816622; border-color: #f7816644; }
+  .t7 { background: linear-gradient(135deg, #1c2330, #1e251a); }
+  .n7 { background: #7ee78722; color: #7ee787; border-color: #7ee78744; }
+  .t8 { background: linear-gradient(135deg, #1c2330, #25201a); }
+  .n8 { background: #e3b34122; color: #e3b341; border-color: #e3b34144; }
+  .t9 { background: linear-gradient(135deg, #1c2330, #1a1a2e); }
+  .n9 { background: #a5d8ff22; color: #a5d8ff; border-color: #a5d8ff44; }
+  .t10 { background: linear-gradient(135deg, #1c2330, #2a1a1a); }
+  .n10 { background: #ff9f4322; color: #ff9f43; border-color: #ff9f4344; }
+
+  footer { text-align: center; padding: 32px; color: var(--muted); font-size: 12px; border-top: 1px solid var(--border); }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="logo">🧪 State Testing</a>
+  <a href="#ex1">1. ATM</a>
+  <a href="#ex2">2. Login</a>
+  <a href="#ex3">3. Cart</a>
+  <a href="#ex4">4. Elevator</a>
+  <a href="#ex5">5. Order</a>
+  <a href="#ex6">6. Banking</a>
+  <a href="#ex7">7. Music</a>
+  <a href="#ex8">8. Flight</a>
+  <a href="#ex9">9. Form</a>
+  <a href="#ex10">10. Chat</a>
+</nav>
+
+<div class="hero">
+  <h1>Kiểm thử dựa trên Trạng thái</h1>
+  <p>State Diagram · State Transition Table · Test Cases – 10 Bài tập thực hành</p>
+  <div class="badge-row">
+    <span class="badge" style="color:#58a6ff;border-color:#58a6ff44">10 Bài tập</span>
+    <span class="badge" style="color:#3fb950;border-color:#3fb95044">State Diagrams</span>
+    <span class="badge" style="color:#d2a8ff;border-color:#d2a8ff44">Transition Tables</span>
+    <span class="badge" style="color:#ffa657;border-color:#ffa65744">Test Cases</span>
+  </div>
+</div>
+
+<div class="exercises">
+
+<!-- ═══════════════════════════════════════════════════ BÀI 1 -->
+<section class="ex-section" id="ex1">
+  <div class="ex-header t1">
+    <div class="ex-num n1">01</div>
+    <div>
+      <div class="ex-title">Máy ATM – Rút tiền</div>
+      <div class="ex-desc">Idle → Card Inserted → PIN Entered → Amount Entered → Dispense Cash / Error</div>
+    </div>
+  </div>
+  <div class="ex-body">
+
+    <div>
+      <div class="section-label">① State Diagram</div>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 820 220" xmlns="http://www.w3.org/2000/svg" font-family="'Be Vietnam Pro',sans-serif">
+          <defs>
+            <marker id="arr1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#58a6ff"/></marker>
+            <marker id="arrR" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#f78166"/></marker>
+          </defs>
+          <!-- States -->
+          <rect x="10" y="85" width="100" height="40" rx="20" fill="#1c2330" stroke="#58a6ff" stroke-width="1.5"/>
+          <text x="60" y="109" text-anchor="middle" fill="#e6edf3" font-size="12" font-weight="600">Idle</text>
+
+          <rect x="150" y="85" width="130" height="40" rx="20" fill="#1c2330" stroke="#58a6ff" stroke-width="1.5"/>
+          <text x="215" y="109" text-anchor="middle" fill="#e6edf3" font-size="12" font-weight="600">Card Inserted</text>
+
+          <rect x="320" y="85" width="130" height="40" rx="20" fill="#1c2330" stroke="#58a6ff" stroke-width="1.5"/>
+          <text x="385" y="109" text-anchor="middle" fill="#e6edf3" font-size="12" font-weight="600">PIN Entered</text>
+
+          <rect x="490" y="85" width="140" height="40" rx="20" fill="#1c2330" stroke="#58a6ff" stroke-width="1.5"/>
+          <text x="560" y="109" text-anchor="middle" fill="#e6edf3" font-size="12" font-weight="600">Amount Entered</text>
+
+          <rect x="660" y="30" width="140" height="40" rx="20" fill="#1a3a2a" stroke="#3fb950" stroke-width="1.5"/>
+          <text x="730" y="54" text-anchor="middle" fill="#3fb950" font-size="12" font-weight="600">Dispense Cash</text>
+
+          <rect x="660" y="145" width="100" height="40" rx="20" fill="#3a1a1a" stroke="#f78166" stroke-width="1.5"/>
+          <text x="710" y="169" text-anchor="middle" fill="#f78166" font-size="12" font-weight="600">Error</text>
+
+          <!-- Arrows main flow -->
+          <line x1="110" y1="105" x2="148" y2="105" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#arr1)"/>
+          <line x1="280" y1="105" x2="318" y2="105" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#arr1)"/>
+          <line x1="450" y1="105" x2="488" y2="105" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#arr1)"/>
+          <!-- Amount → Dispense -->
+          <path d="M630,95 Q650,95 660,70 L660,52" fill="none" stroke="#3fb950" stroke-width="1.5" marker-end="url(#arr1)"/>
+          <!-- Amount → Error -->
+          <path d="M630,115 Q650,115 660,140 L660,158" fill="none" stroke="#f78166" stroke-width="1.5" marker-end="url(#arrR)"/>
+          <!-- Error → Idle -->
+          <path d="M660,183 Q580,210 100,183 Q50,170 50,127" fill="none" stroke="#f78166" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrR)"/>
+          <!-- Dispense → Idle -->
+          <path d="M730,30 Q730,10 400,10 Q80,10 62,83" fill="none" stroke="#3fb950" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arr1)"/>
+          <!-- PIN Error → Error -->
+          <path d="M385,85 L385,65 Q385,50 620,50 Q660,50 660,148" fill="none" stroke="#f78166" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrR)"/>
+
+          <!-- Labels -->
+          <text x="129" y="97" text-anchor="middle" fill="#8b949e" font-size="10">Cắm thẻ</text>
+          <text x="299" y="97" text-anchor="middle" fill="#8b949e" font-size="10">Nhập PIN</text>
+          <text x="469" y="97" text-anchor="middle" fill="#8b949e" font-size="10">Nhập số tiền</text>
+          <text x="648" y="82" fill="#3fb950" font-size="10">Đủ số dư</text>
+          <text x="648" y="133" fill="#f78166" font-size="10">Thiếu số dư</text>
+          <text x="390" y="43" fill="#f78166" font-size="10">PIN sai</text>
+        </svg>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label">② State Transition Table</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Current State</th><th>Event</th><th>Next State</th><th>Output</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td><span class="state-pill" style="background:#1c2545;color:#79c0ff">Idle</span></td><td>Người dùng cắm thẻ</td><td><span class="state-pill" style="background:#1c2545;color:#79c0ff">Card Inserted</span></td><td class="out-info">Hiển thị màn hình nhập PIN</td></tr>
+            <tr><td>2</td><td><span class="state-pill" style="background:#1c2545;color:#79c0ff">Card Inserted</span></td><td>Nhập PIN đúng</td><td><span class="state-pill" style="background:#1c2545;color:#79c0ff">PIN Entered</span></td><td class="out-ok">Hiển thị menu dịch vụ</td></tr>
+            <tr><td>3</td><td><span class="state-pill" style="background:#1c2545;color:#79c0ff">Card Inserted</span></td><td>Nhập PIN sai</td><td><span class="state-pill" style="background:#3a1a1a;color:#f78166">Error</span></td><td class="out-err">Báo lỗi PIN, đếm số lần sai</td></tr>
+            <tr><td>4</td><td><span class="state-pill" style="background:#1c2545;color:#79c0ff">PIN Entered</span></td><td>Chọn "Rút tiền", nhập số tiền</td><td><span class="state-pill" style="background:#1c2545;color:#79c0ff">Amount Entered</span></td><td class="out-info">Xử lý kiểm tra số dư</td></tr>
+            <tr><td>5</td><td><span class="state-pill" style="background:#1c2545;color:#79c0ff">Amount Entered</span></td><td>Số dư đủ</td><td><span class="state-pill" style="background:#1a3a2a;color:#3fb950">Dispense Cash</span></td><td class="out-ok">Xuất tiền, in biên lai</td></tr>
+            <tr><td>6</td><td><span class="state-pill" style="background:#1c2545;color:#79c0ff">Amount Entered</span></td><td>Số dư không đủ</td><td><span class="state-pill" style="background:#3a1a1a;color:#f78166">Error</span></td><td class="out-err">Báo lỗi "Số dư không đủ"</td></tr>
+            <tr><td>7</td><td><span class="state-pill" style="background:#1a3a2a;color:#3fb950">Dispense Cash</span></td><td>Nhận tiền, rút thẻ</td><td><span class="state-pill" style="background:#1c2545;color:#79c0ff">Idle</span></td><td class="out-ok">Màn hình trở về chờ</td></tr>
+            <tr><td>8</td><td><span class="state-pill" style="background:#3a1a1a;color:#f78166">Error</span></td><td>Người dùng rút thẻ / hết thời gian</td><td><span class="state-pill" style="background:#1c2545;color:#79c0ff">Idle</span></td><td class="out-err">Trả thẻ, reset trạng thái</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label">③ Test Cases</div>
+      <div class="tc-grid">
+        <div class="tc-card pass">
+          <div class="tc-head"><span class="tc-id">TC-ATM-01</span> <span class="tag tag-pass">PASS</span> Rút tiền thành công</div>
+          <div class="tc-body">
+            <div class="tc-row"><span class="tc-label">Pre-condition</span><span class="tc-val">Tài khoản có số dư ≥ 500,000đ; thẻ hợp lệ; máy ATM có tiền</span></div>
+            <div class="tc-row"><span class="tc-label">Steps</span><span class="tc-val">1. Cắm thẻ → 2. Nhập PIN đúng (123456) → 3. Chọn "Rút tiền" → 4. Nhập 500,000đ → 5. Xác nhận</span></div>
+            <div class="tc-row"><span class="tc-label">Expected</span><span class="tc-val">Máy xuất 500,000đ; in biên lai; số dư giảm; trả thẻ; về Idle</span></div>
+          </div>
+        </div>
+        <div class="tc-card fail">
+          <div class="tc-head"><span class="tc-id">TC-ATM-02</span> <span class="tag tag-fail">FAIL</span> Nhập PIN sai</div>
+          <div class="tc-body">
+            <div class="tc-row"><span class="tc-label">Pre-condition</span><span class="tc-val">Thẻ hợp lệ, đã cắm vào máy</span></div>
+            <div class="tc-row"><span class="tc-label">Steps</span><span class="tc-val">1. Cắm thẻ → 2. Nhập PIN sai (999999)</span></div>
+            <div class="tc-row"><span class="tc-label">Expected</span><span class="tc-val">Chuyển sang trạng thái Error; hiển thị "PIN không đúng"; sau 3 lần sai khóa thẻ</span></div>
+          </div>
+        </div>
+        <div class="tc-card fail">
+          <div class="tc-head"><span class="tc-id">TC-ATM-03</span> <span class="tag tag-fail">FAIL</span> Số dư không đủ</div>
+          <div class="tc-body">
+            <div class="tc-row"><span class="tc-label">Pre-condition</span><span class="tc-val">Số dư tài khoản = 200,000đ; PIN đúng</span></div>
+            <div class="tc-row"><span class="tc-label">Steps</span><span class="tc-val">1. Cắm thẻ → 2. Nhập PIN đúng → 3. Nhập số tiền 500,000đ → 4. Xác nhận</span></div>
+            <div class="tc-row"><span class="tc-label">Expected</span><span class="tc-val">Chuyển Error; hiển thị "Số dư không đủ"; không xuất tiền; trả thẻ</span></div>
+          </div>
+        </div>
+        <div class="tc-card warn">
+          <div class="tc-head"><span class="tc-id">TC-ATM-04</span> <span class="tag tag-warn">EDGE</span> Rút đúng bằng số dư</div>
+          <div class="tc-body">
+            <div class="tc-row"><span class="tc-label">Pre-condition</span><span class="tc-val">Số dư = 500,000đ chính xác</span></div>
+            <div class="tc-row"><span class="tc-label">Steps</span><span class="tc-val">Rút đúng 500,000đ</span></div>
+            <div class="tc-row"><span class="tc-label">Expected</span><span class="tc-val">Xuất tiền thành công; số dư về 0đ; biên lai hiển thị đúng</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ BÀI 2 -->
+<section class="ex-section" id="ex2">
+  <div class="ex-header t2">
+    <div class="ex-num n2">02</div>
+    <div>
+      <div class="ex-title">Đăng nhập hệ thống Web</div>
+      <div class="ex-desc">Login Page → User Entered → Password Checked → Success / Fail (khóa sau 3 lần sai)</div>
+    </div>
+  </div>
+  <div class="ex-body">
+
+    <div>
+      <div class="section-label">① State Diagram</div>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 820 240" xmlns="http://www.w3.org/2000/svg" font-family="'Be Vietnam Pro',sans-serif">
+          <defs>
+            <marker id="a2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#3fb950"/></marker>
+            <marker id="a2r" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#f78166"/></marker>
+          </defs>
+          <rect x="10" y="90" width="110" height="40" rx="20" fill="#1c2330" stroke="#3fb950" stroke-width="1.5"/>
+          <text x="65" y="114" text-anchor="middle" fill="#e6edf3" font-size="11" font-weight="600">Login Page</text>
+          <rect x="160" y="90" width="120" height="40" rx="20" fill="#1c2330" stroke="#3fb950" stroke-width="1.5"/>
+          <text x="220" y="114" text-anchor="middle" fill="#e6edf3" font-size="11" font-weight="600">User Entered</text>
+          <rect x="330" y="90" width="140" height="40" rx="20" fill="#1c2330" stroke="#3fb950" stroke-width="1.5"/>
+          <text x="400" y="114" text-anchor="middle" fill="#e6edf3" font-size="11" font-weight="600">Password Checked</text>
+          <rect x="520" y="45" width="110" height="40" rx="20" fill="#1a3a2a" stroke="#3fb950" stroke-width="1.5"/>
+          <text x="575" y="69" text-anchor="middle" fill="#3fb950" font-size="11" font-weight="600">Success</text>
+          <rect x="520" y="145" width="90" height="40" rx="20" fill="#3a1a1a" stroke="#f78166" stroke-width="1.5"/>
+          <text x="565" y="169" text-anchor="middle" fill="#f78166" font-size="11" font-weight="600">Fail</text>
+          <rect x="660" y="145" width="130" height="40" rx="20" fill="#2a1a1a" stroke="#f78166" stroke-width="2"/>
+          <text x="725" y="169" text-anchor="middle" fill="#f78166" font-size="11" font-weight="700">Account Locked</text>
+
+          <!-- Arrows -->
+          <line x1="120" y1="110" x2="158" y2="110" stroke="#3fb950" stroke-width="1.5" marker-end="url(#a2)"/>
+          <line x1="280" y1="110" x2="328" y2="110" stroke="#3fb950" stroke-width="1.5" marker-end="url(#a2)"/>
+          <path d="M470,97 L520,65" fill="none" stroke="#3fb950" stroke-width="1.5" marker-end="url(#a2)"/>
+          <path d="M470,123 L520,155" fill="none" stroke="#f78166" stroke-width="1.5" marker-end="url(#a2r)"/>
+          <!-- Fail → Login Page (retry) -->
+          <path d="M520,165 Q480,200 300,200 Q150,200 120,130" fill="none" stroke="#f78166" stroke-width="1" stroke-dasharray="5,3" marker-end="url(#a2r)"/>
+          <!-- Fail (3x) → Locked -->
+          <line x1="610" y1="165" x2="658" y2="165" stroke="#f78166" stroke-width="2" marker-end="url(#a2r)"/>
+          <!-- Success → ... -->
+          <path d="M630,65 Q700,65 750,60 Q800,55 810,30" fill="none" stroke="#3fb950" stroke-width="1" stroke-dasharray="5,3"/>
+
+          <!-- Labels -->
+          <text x="139" y="102" text-anchor="middle" fill="#8b949e" font-size="10">Nhập user</text>
+          <text x="305" y="102" text-anchor="middle" fill="#8b949e" font-size="10">Nhập pass</text>
+          <text x="497" y="83" fill="#3fb950" font-size="10">Pass đúng</text>
+          <text x="493" y="140" fill="#f78166" font-size="10">Pass sai</text>
+          <text x="625" y="158" fill="#f78166" font-size="10">Lần 3</text>
+          <text x="290" y="215" fill="#f78166" font-size="10">Thử lại (lần 1,2)</text>
+        </svg>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label">② State Transition Table</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Current State</th><th>Event</th><th>Next State</th><th>Output</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td><span class="state-pill" style="background:#1c2545;color:#79c0ff">Login Page</span></td><td>Nhập tên đăng nhập</td><td><span class="state-pill" style="background:#1c2545;color:#79c0ff">User Entered</span></td><td class="out-info">Hiển thị ô nhập mật khẩu</td></tr>
+            <tr><td>2</td><td><span class="state-pill" style="background:#1c2545;color:#79c0ff">User Entered</span></td><td>Nhập mật khẩu, nhấn Login</td><td><span class="state-pill" style="background:#1c2545;color:#79c0ff">Password Checked</span></td><td class="out-info">Gọi API xác thực</td></tr>
+            <tr><td>3</td><td><span class="state-pill" style="background:#1c2545;color:#79c0ff">Password Checked</span></td><td>Thông tin đúng</td><td><span class="state-pill" style="background:#1a3a2a;color:#3fb950">Success</span></td><td class="out-ok">Redirect trang chủ; tạo session</td></tr>
+            <tr><td>4</td><td><span class="state-pill" style="background:#1c2545;color:#79c0ff">Password Checked</span></td><td>Sai, lần thứ 1 hoặc 2</td><td><span class="state-pill" style="background:#3a1a1a;color:#f78166">Fail</span></td><td class="out-err">Báo lỗi, hiện số lần còn lại</td></tr>
+            <tr><td>5</td><td><span class="state-pill" style="background:#3a1a1a;color:#f78166">Fail</span></td><td>Nhấn thử lại (lần 1,2)</td><td><span class="state-pill" style="background:#1c2545;color:#79c0ff">Login Page</span></td><td class="out-err">Xóa form, cho nhập lại</td></tr>
+            <tr><td>6</td><td><span class="state-pill" style="background:#1c2545;color:#79c0ff">Password Checked</span></td><td>Sai lần thứ 3</td><td><span class="state-pill" style="background:#3a1a1a;color:#f78166">Account Locked</span></td><td class="out-err">Khóa tài khoản; gửi email cảnh báo</td></tr>
+            <tr><td>7</td><td><span class="state-pill" style="background:#3a1a1a;color:#f78166">Account Locked</span></td><td>Admin mở khóa / hết timeout</td><td><span class="state-pill" style="background:#1c2545;color:#79c0ff">Login Page</span></td><td class="out-info">Tài khoản được mở khóa</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label">③ Test Cases</div>
+      <div class="tc-grid">
+        <div class="tc-card pass">
+          <div class="tc-head"><span class="tc-id">TC-LOGIN-01</span> <span class="tag tag-pass">PASS</span> Đăng nhập thành công</div>
+          <div class="tc-body">
+            <div class="tc-row"><span class="tc-label">Pre-condition</span><span class="tc-val">Tài khoản tồn tại, chưa bị khóa</span></div>
+            <div class="tc-row"><span class="tc-label">Steps</span><span class="tc-val">1. Vào trang Login → 2. Nhập user: admin → 3. Nhập pass: Admin@123 → 4. Click Login</span></div>
+            <div class="tc-row"><span class="tc-label">Expected</span><span class="tc-val">Chuyển sang Success; redirect dashboard; session được tạo</span></div>
+          </div>
+        </div>
+        <div class="tc-card fail">
+          <div class="tc-head"><span class="tc-id">TC-LOGIN-02</span> <span class="tag tag-fail">FAIL</span> Sai mật khẩu 1 lần</div>
+          <div class="tc-body">
+            <div class="tc-row"><span class="tc-label">Pre-condition</span><span class="tc-val">Tài khoản tồn tại</span></div>
+            <div class="tc-row"><span class="tc-label">Steps</span><span class="tc-val">Nhập đúng user, nhập sai pass lần 1</span></div>
+            <div class="tc-row"><span class="tc-label">Expected</span><span class="tc-val">Thông báo "Sai mật khẩu. Còn 2 lần thử"; ở trạng thái Fail, có thể thử lại</span></div>
+          </div>
+        </div>
+        <div class="tc-card fail">
+          <div class="tc-head"><span class="tc-id">TC-LOGIN-03</span> <span class="tag tag-fail">FAIL</span> Sai 3 lần → Khóa tài khoản</div>
+          <div class="tc-body">
+            <div class="tc-row"><span class="tc-label">Pre-condition</span><span class="tc-val">Tài khoản tồn tại, chưa bị khóa</span></div>
+            <div class="tc-row"><span class="tc-label">Steps</span><span class="tc-val">Sai mật khẩu 3 lần liên tiếp</span></div>
+            <div class="tc-row"><span class="tc-label">Expected</span><span class="tc-val">Tài khoản chuyển Account Locked; thông báo "Tài khoản bị khóa"; email cảnh báo được gửi</span></div>
+          </div>
+        </div>
+        <div class="tc-card warn">
+          <div class="tc-head"><span class="tc-id">TC-LOGIN-04</span> <span class="tag tag-warn">EDGE</span> Sai 2 lần, đúng lần 3</div>
+          <div class="tc-body">
+            <div class="tc-row"><span class="tc-label">Pre-condition</span><span class="tc-val">Tài khoản tồn tại</span></div>
+            <div class="tc-row"><span class="tc-label">Steps</span><span class="tc-val">Sai 2 lần → nhập đúng lần 3</span></div>
+            <div class="tc-row"><span class="tc-label">Expected</span><span class="tc-val">Đăng nhập thành công; bộ đếm lỗi reset về 0</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ BÀI 3 -->
+<section class="ex-section" id="ex3">
+  <div class="ex-header t3">
+    <div class="ex-num n3">03</div>
+    <div>
+      <div class="ex-title">Giỏ hàng E-commerce</div>
+      <div class="ex-desc">Empty Cart → Add Item → View Cart → Checkout / Remove Item</div>
+    </div>
+  </div>
+  <div class="ex-body">
+
+    <div>
+      <div class="section-label">① State Diagram</div>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 780 200" xmlns="http://www.w3.org/2000/svg" font-family="'Be Vietnam Pro',sans-serif">
+          <defs>
+            <marker id="a3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#d2a8ff"/></marker>
+            <marker id="a3r" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#f78166"/></marker>
+          </defs>
+          <rect x="10" y="80" width="120" height="40" rx="20" fill="#1c2330" stroke="#d2a8ff" stroke-width="1.5"/>
+          <text x="70" y="104" text-anchor="middle" fill="#e6edf3" font-size="12" font-weight="600">Empty Cart</text>
+          <rect x="180" y="80" width="110" height="40" rx="20" fill="#1c2330" stroke="#d2a8ff" stroke-width="1.5"/>
+          <text x="235" y="104" text-anchor="middle" fill="#e6edf3" font-size="12" font-weight="600">Add Item</text>
+          <rect x="340" y="80" width="110" height="40" rx="20" fill="#1c2330" stroke="#d2a8ff" stroke-width="1.5"/>
+          <text x="395" y="104" text-anchor="middle" fill="#e6edf3" font-size="12" font-weight="600">View Cart</text>
+          <rect x="500" y="35" width="120" height="40" rx="20" fill="#1a3a2a" stroke="#3fb950" stroke-width="1.5"/>
+          <text x="560" y="59" text-anchor="middle" fill="#3fb950" font-size="12" font-weight="600">Checkout</text>
+          <rect x="500" y="125" width="130" height="40" rx="20" fill="#1a3a2a" stroke="#3fb950" stroke-width="1.5"/>
+          <text x="565" y="149" text-anchor="middle" fill="#3fb950" font-size="12" font-weight="600">Order Success</text>
+
+          <line x1="130" y1="100" x2="178" y2="100" stroke="#d2a8ff" stroke-width="1.5" marker-end="url(#a3)"/>
+          <line x1="290" y1="100" x2="338" y2="100" stroke="#d2a8ff" stroke-width="1.5" marker-end="url(#a3)"/>
+          <path d="M450,87 L498,57" fill="none" stroke="#d2a8ff" stroke-width="1.5" marker-end="url(#a3)"/>
+          <path d="M560,75 L565,128" fill="none" stroke="#3fb950" stroke-width="1.5" marker-end="url(#a3)"/>
+          <!-- Remove Item → Empty Cart -->
+          <path d="M395,80 Q395,30 200,30 Q80,30 68,78" fill="none" stroke="#f78166" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#a3r)"/>
+          <!-- Add more items loop -->
+          <path d="M235,80 Q235,60 395,60 Q450,60 450,82" fill="none" stroke="#d2a8ff" stroke-width="1" stroke-dasharray="4,2" marker-end="url(#a3)"/>
+
+          <text x="154" y="93" text-anchor="middle" fill="#8b949e" font-size="10">Thêm SP</text>
+          <text x="314" y="93" text-anchor="middle" fill="#8b949e" font-size="10">Xem giỏ</text>
+          <text x="477" y="74" fill="#d2a8ff" font-size="10">Checkout</text>
+          <text x="200" y="22" fill="#f78166" font-size="10">Xóa hết SP</text>
+          <text x="290" y="52" fill="#d2a8ff" font-size="10">Thêm SP khác</text>
+          <text x="565" y="105" fill="#3fb950" font-size="10">Thanh toán OK</text>
+        </svg>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label">② State Transition Table</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Current State</th><th>Event</th><th>Next State</th><th>Output</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td><span class="state-pill" style="background:#25153a;color:#d2a8ff">Empty Cart</span></td><td>Nhấn "Thêm vào giỏ"</td><td><span class="state-pill" style="background:#25153a;color:#d2a8ff">Add Item</span></td><td class="out-info">Cập nhật giỏ, badge số lượng +1</td></tr>
+            <tr><td>2</td><td><span class="state-pill" style="background:#25153a;color:#d2a8ff">Add Item</span></td><td>Thêm sản phẩm tiếp theo</td><td><span class="state-pill" style="background:#25153a;color:#d2a8ff">Add Item</span></td><td class="out-info">Tổng cộng cập nhật</td></tr>
+            <tr><td>3</td><td><span class="state-pill" style="background:#25153a;color:#d2a8ff">Add Item</span></td><td>Mở trang giỏ hàng</td><td><span class="state-pill" style="background:#25153a;color:#d2a8ff">View Cart</span></td><td class="out-info">Hiển thị danh sách, tổng tiền</td></tr>
+            <tr><td>4</td><td><span class="state-pill" style="background:#25153a;color:#d2a8ff">View Cart</span></td><td>Nhấn "Thanh toán"</td><td><span class="state-pill" style="background:#25153a;color:#d2a8ff">Checkout</span></td><td class="out-ok">Chuyển trang thanh toán</td></tr>
+            <tr><td>5</td><td><span class="state-pill" style="background:#25153a;color:#d2a8ff">Checkout</span></td><td>Thanh toán thành công</td><td><span class="state-pill" style="background:#1a3a2a;color:#3fb950">Order Success</span></td><td class="out-ok">Hiển thị mã đơn hàng, email xác nhận</td></tr>
+            <tr><td>6</td><td><span class="state-pill" style="background:#25153a;color:#d2a8ff">View Cart</span></td><td>Xóa hết sản phẩm</td><td><span class="state-pill" style="background:#25153a;color:#d2a8ff">Empty Cart</span></td><td class="out-err">Giỏ hàng trống, badge = 0</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label">③ Test Cases</div>
+      <div class="tc-grid">
+        <div class="tc-card pass">
+          <div class="tc-head"><span class="tc-id">TC-CART-01</span> <span class="tag tag-pass">PASS</span> Thêm sản phẩm và thanh toán</div>
+          <div class="tc-body">
+            <div class="tc-row"><span class="tc-label">Pre-condition</span><span class="tc-val">Giỏ hàng trống; người dùng đã đăng nhập</span></div>
+            <div class="tc-row"><span class="tc-label">Steps</span><span class="tc-val">1. Thêm SP A → 2. Thêm SP B → 3. Xem giỏ → 4. Nhấn Checkout → 5. Thanh toán</span></div>
+            <div class="tc-row"><span class="tc-label">Expected</span><span class="tc-val">Đơn hàng tạo thành công; nhận mã đơn; email xác nhận được gửi</span></div>
+          </div>
+        </div>
+        <div class="tc-card pass">
+          <div class="tc-head"><span class="tc-id">TC-CART-02</span> <span class="tag tag-pass">PASS</span> Xóa sản phẩm về giỏ trống</div>
+          <div class="tc-body">
+            <div class="tc-row"><span class="tc-label">Pre-condition</span><span class="tc-val">Giỏ có 1 sản phẩm</span></div>
+            <div class="tc-row"><span class="tc-label">Steps</span><span class="tc-val">1. Vào View Cart → 2. Xóa sản phẩm duy nhất</span></div>
+            <div class="tc-row"><span class="tc-label">Expected</span><span class="tc-val">Chuyển về Empty Cart; badge = 0; thông báo "Giỏ hàng trống"</span></div>
+          </div>
+        </div>
+        <div class="tc-card fail">
+          <div class="tc-head"><span class="tc-id">TC-CART-03</span> <span class="tag tag-fail">FAIL</span> Checkout khi giỏ trống</div>
+          <div class="tc-body">
+            <div class="tc-row"><span class="tc-label">Pre-condition</span><span class="tc-val">Giỏ hàng Empty</span></div>
+            <div class="tc-row"><span class="tc-label">Steps</span><span class="tc-val">Truy cập thẳng trang Checkout</span></div>
+            <div class="tc-row"><span class="tc-label">Expected</span><span class="tc-val">Redirect về trang giỏ hàng; thông báo "Vui lòng thêm sản phẩm"</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ BÀI 4 -->
+<section class="ex-section" id="ex4">
+  <div class="ex-header t4">
+    <div class="ex-num n4">04</div>
+    <div>
+      <div class="ex-title">Thang máy (Elevator)</div>
+      <div class="ex-desc">Idle → Moving Up / Moving Down → Door Open → Door Closed → Idle</div>
+    </div>
+  </div>
+  <div class="ex-body">
+
+    <div>
+      <div class="section-label">① State Diagram</div>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 800 220" xmlns="http://www.w3.org/2000/svg" font-family="'Be Vietnam Pro',sans-serif">
+          <defs>
+            <marker id="a4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ffa657"/></marker>
+            <marker id="a4r" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#f78166"/></marker>
+          </defs>
+          <rect x="340" y="90" width="90" height="40" rx="20" fill="#1c2330" stroke="#ffa657" stroke-width="2"/>
+          <text x="385" y="114" text-anchor="middle" fill="#e6edf3" font-size="12" font-weight="600">Idle</text>
+
+          <rect x="150" y="30" width="120" height="40" rx="20" fill="#1c2330" stroke="#ffa657" stroke-width="1.5"/>
+          <text x="210" y="54" text-anchor="middle" fill="#e6edf3" font-size="12" font-weight="600">Moving Up</text>
+
+          <rect x="150" y="150" width="130" height="40" rx="20" fill="#1c2330" stroke="#ffa657" stroke-width="1.5"/>
+          <text x="215" y="174" text-anchor="middle" fill="#e6edf3" font-size="12" font-weight="600">Moving Down</text>
+
+          <rect x="540" y="55" width="110" height="40" rx="20" fill="#1c2545" stroke="#ffa657" stroke-width="1.5"/>
+          <text x="595" y="79" text-anchor="middle" fill="#ffa657" font-size="12" font-weight="600">Door Open</text>
+
+          <rect x="540" y="125" width="120" height="40" rx="20" fill="#1c2545" stroke="#ffa657" stroke-width="1.5"/>
+          <text x="600" y="149" text-anchor="middle" fill="#ffa657" font-size="12" font-weight="600">Door Closed</text>
+
+          <!-- Idle → Moving Up/Down -->
+          <path d="M355,90 L270,52" fill="none" stroke="#ffa657" stroke-width="1.5" marker-end="url(#a4)"/>
+          <path d="M355,130 L280,162" fill="none" stroke="#ffa657" stroke-width="1.5" marker-end="url(#a4)"/>
+          <!-- Moving Up/Down → Door Open -->
+          <path d="M270,50 Q400,20 540,65" fill="none" stroke="#ffa657" stroke-width="1.5" marker-end="url(#a4)"/>
+          <path d="M280,170 Q400,195 540,150" fill="none" stroke="#ffa657" stroke-width="1.5" marker-end="url(#a4)"/>
+          <!-- Door Open → Door Closed -->
+          <line x1="595" y1="95" x2="600" y2="123" stroke="#ffa657" stroke-width="1.5" marker-end="url(#a4)"/>
+          <!-- Door Closed → Idle -->
+          <path d="M540,142 Q480,142 430,130" fill="none" stroke="#ffa657" stroke-width="1.5" marker-end="url(#a4)"/>
+          <!-- Emergency: Moving → Door Open -->
+          <path d="M530,80 Q490,90 430,92" fill="none" stroke="#f78166" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#a4r)"/>
+
+          <text x="300" y="62" fill="#8b949e" font-size="10">Tầng cao hơn</text>
+          <text x="290" y="148" fill="#8b949e" font-size="10">Tầng thấp hơn</text>
+          <text x="430" y="30" fill="#8b949e" font-size="10">Đến tầng</text>
+          <text x="430" y="195" fill="#8b949e" font-size="10">Đến tầng</text>
+          <text x="606" y="114" fill="#8b949e" font-size="10">Hành khách lên/xuống</text>
+          <text x="440" y="138" fill="#8b949e" font-size="10">Đóng cửa</text>
+          <text x="440" y="82" fill="#f78166" font-size="10">Nhấn mở cửa (EMERGENCY)</text>
+        </svg>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label">② State Transition Table</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Current State</th><th>Event</th><th>Next State</th><th>Output</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td><span class="state-pill" style="background:#2a1a05;color:#ffa657">Idle</span></td><td>Nhấn nút tầng cao hơn</td><td><span class="state-pill" style="background:#2a1a05;color:#ffa657">Moving Up</span></td><td class="out-info">Motor kích hoạt, đèn tầng đích sáng</td></tr>
+            <tr><td>2</td><td><span class="state-pill" style="background:#2a1a05;color:#ffa657">Idle</span></td><td>Nhấn nút tầng thấp hơn</td><td><span class="state-pill" style="background:#2a1a05;color:#ffa657">Moving Down</span></td><td class="out-info">Motor kích hoạt ngược chiều</td></tr>
+            <tr><td>3</td><td><span class="state-pill" style="background:#2a1a05;color:#ffa657">Moving Up</span></td><td>Đến tầng đích</td><td><span class="state-pill" style="background:#2a1a05;color:#ffa657">Door Open</span></td><td class="out-ok">Motor dừng, cửa mở, chuông báo</td></tr>
+            <tr><td>4</td><td><span class="state-pill" style="background:#2a1a05;color:#ffa657">Moving Down</span></td><td>Đến tầng đích</td><td><span class="state-pill" style="background:#2a1a05;color:#ffa657">Door Open</span></td><td class="out-ok">Motor dừng, cửa mở, chuông báo</td></tr>
+            <tr><td>5</td><td><span class="state-pill" style="background:#2a1a05;color:#ffa657">Door Open</span></td><td>Hết thời gian / nhấn đóng cửa</td><td><span class="state-pill" style="background:#2a1a05;color:#ffa657">Door Closed</span></td><td class="out-info">Cửa đóng lại</td></tr>
+            <tr><td>6</td><td><span class="state-pill" style="background:#2a1a05;color:#ffa657">Door Closed</span></td><td>Không có yêu cầu mới</td><td><span class="state-pill" style="background:#2a1a05;color:#ffa657">Idle</span></td><td class="out-info">Chờ lệnh tiếp theo</td></tr>
+            <tr><td>7</td><td><span class="state-pill" style="background:#2a1a05;color:#ffa657">Moving Up/Down</span></td><td>Nhấn nút "Mở cửa" khẩn cấp</td><td><span class="state-pill" style="background:#3a1a1a;color:#f78166">Door Open</span></td><td class="out-err">Cảnh báo an toàn; dừng khẩn cấp</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label">③ Test Cases</div>
+      <div class="tc-grid">
+        <div class="tc-card pass">
+          <div class="tc-head"><span class="tc-id">TC-ELV-01</span> <span class="tag tag-pass">PASS</span> Di chuyển bình thường lên tầng 5</div>
+          <div class="tc-body">
+            <div class="tc-row"><span class="tc-label">Pre-condition</span><span class="tc-val">Thang đang ở tầng 1, Idle</span></div>
+            <div class="tc-row"><span class="tc-label">Steps</span><span class="tc-val">1. Nhấn tầng 5 → 2. Thang di chuyển lên → 3. Đến tầng 5 → 4. Cửa mở → 5. Hết 30s → 6. Cửa đóng</span></div>
+            <div class="tc-row"><span class="tc-label">Expected</span><span class="tc-val">Moving Up → Door Open → Door Closed → Idle. Chuông báo khi đến nơi</span></div>
+          </div>
+        </div>
+        <div class="tc-card fail">
+          <div class="tc-head"><span class="tc-id">TC-ELV-02</span> <span class="tag tag-fail">FAIL</span> Nhấn mở cửa khi đang di chuyển</div>
+          <div class="tc-body">
+            <div class="tc-row"><span class="tc-label">Pre-condition</span><span class="tc-val">Thang đang ở trạng thái Moving Up</span></div>
+            <div class="tc-row"><span class="tc-label">Steps</span><span class="tc-val">Người dùng nhấn nút "Mở cửa" trong khi thang đang chạy</span></div>
+            <div class="tc-row"><span class="tc-label">Expected</span><span class="tc-val">Dừng khẩn cấp; cửa MỞ RA; hệ thống ghi log; gửi cảnh báo an toàn</span></div>
+          </div>
+        </div>
+        <div class="tc-card warn">
+          <div class="tc-head"><span class="tc-id">TC-ELV-03</span> <span class="tag tag-warn">EDGE</span> Nhấn tầng hiện tại</div>
+          <div class="tc-body">
+            <div class="tc-row"><span class="tc-label">Pre-condition</span><span class="tc-val">Thang ở tầng 3, trạng thái Idle</span></div>
+            <div class="tc-row"><span class="tc-label">Steps</span><span class="tc-val">Nhấn tầng 3 (tầng hiện tại)</span></div>
+            <div class="tc-row"><span class="tc-label">Expected</span><span class="tc-val">Cửa mở trực tiếp (Door Open) không di chuyển; bỏ qua Moving</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ BÀI 5 -->
+<section class="ex-section" id="ex5">
+  <div class="ex-header t5">
+    <div class="ex-num n5">05</div>
+    <div>
+      <div class="ex-title">Hệ thống duyệt đơn hàng</div>
+      <div class="ex-desc">New → Pending Approval → Approved / Rejected → Shipped / Cancelled</div>
+    </div>
+  </div>
+  <div class="ex-body">
+
+    <div>
+      <div class="section-label">① State Diagram</div>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 820 200" xmlns="http://www.w3.org/2000/svg" font-family="'Be Vietnam Pro',sans-serif">
+          <defs>
+            <marker id="a5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#79c0ff"/></marker>
+            <marker id="a5r" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#f78166"/></marker>
+          </defs>
+          <rect x="10" y="80" width="80" height="40" rx="20" fill="#1c2330" stroke="#79c0ff" stroke-width="1.5"/>
+          <text x="50" y="104" text-anchor="middle" fill="#e6edf3" font-size="11" font-weight="600">New</text>
+          <rect x="140" y="80" width="140" height="40" rx="20" fill="#1c2330" stroke="#79c0ff" stroke-width="1.5"/>
+          <text x="210" y="104" text-anchor="middle" fill="#e6edf3" font-size="11" font-weight="600">Pending Approval</text>
+          <rect x="340" y="30" width="110" height="40" rx="20" fill="#1a3a2a" stroke="#3fb950" stroke-width="1.5"/>
+          <text x="395" y="54" text-anchor="middle" fill="#3fb950" font-size="11" font-weight="600">Approved</text>
+          <rect x="340" y="130" width="110" height="40" rx="20" fill="#3a1a1a" stroke="#f78166" stroke-width="1.5"/>
+          <text x="395" y="154" text-anchor="middle" fill="#f78166" font-size="11" font-weight="600">Rejected</text>
+          <rect x="510" y="30" width="100" height="40" rx="20" fill="#1a3a2a" stroke="#3fb950" stroke-width="2"/>
+          <text x="560" y="54" text-anchor="middle" fill="#3fb950" font-size="11" font-weight="600">Shipped</text>
+          <rect x="510" y="130" width="110" height="40" rx="20" fill="#3a1a1a" stroke="#f78166" stroke-width="1.5"/>
+          <text x="565" y="154" text-anchor="middle" fill="#f78166" font-size="11" font-weight="600">Cancelled</text>
+          <!-- User cancel from Pending -->
+          <rect x="680" y="80" width="120" height="40" rx="20" fill="#2a2a2a" stroke="#8b949e" stroke-width="1.5"/>
+          <text x="740" y="104" text-anchor="middle" fill="#8b949e" font-size="11" font-weight="600">Delivered</text>
+
+          <line x1="90" y1="100" x2="138" y2="100" stroke="#79c0ff" stroke-width="1.5" marker-end="url(#a5)"/>
+          <path d="M280,87 L338,47" fill="none" stroke="#3fb950" stroke-width="1.5" marker-end="url(#a5)"/>
+          <path d="M280,113 L338,143" fill="none" stroke="#f78166" stroke-width="1.5" marker-end="url(#a5r)"/>
+          <line x1="450" y1="50" x2="508" y2="50" stroke="#3fb950" stroke-width="1.5" marker-end="url(#a5)"/>
+          <path d="M450,142 L508,142" fill="none" stroke="#f78166" stroke-width="1.5" marker-end="url(#a5r)"/>
+          <path d="M610" y1="50" x2="678" y2="90" fill="none"/>
+          <line x1="610" y1="50" x2="678" y2="90" stroke="#3fb950" stroke-width="1.5" marker-end="url(#a5)"/>
+          <!-- User cancel pending -->
+          <path d="M210,80 Q210,10 565,10 Q610,10 610,128" fill="none" stroke="#f78166" stroke-width="1" stroke-dasharray="5,3" marker-end="url(#a5r)"/>
+
+          <text x="100" y="93" fill="#8b949e" font-size="10">Tạo đơn</text>
+          <text x="300" y="76" fill="#3fb950" font-size="10">Admin duyệt</text>
+          <text x="300" y="126" fill="#f78166" font-size="10">Admin từ chối</text>
+          <text x="475" y="44" fill="#3fb950" font-size="10">Giao hàng</text>
+          <text x="380" y="10" fill="#f78166" font-size="10">Người dùng hủy</text>
+          <text x="630" y="75" fill="#3fb950" font-size="10">Nhận hàng</text>
+        </svg>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label">② State Transition Table</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Current State</th><th>Event</th><th>Next State</th><th>Output</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td><span class="state-pill" style="background:#0d2040;color:#79c0ff">New</span></td><td>Người dùng tạo đơn</td><td><span class="state-pill" style="background:#0d2040;color:#79c0ff">Pending Approval</span></td><td class="out-info">Gửi thông báo cho admin</td></tr>
+            <tr><td>2</td><td><span class="state-pill" style="background:#0d2040;color:#79c0ff">Pending Approval</span></td><td>Admin nhấn "Duyệt"</td><td><span class="state-pill" style="background:#1a3a2a;color:#3fb950">Approved</span></td><td class="out-ok">Email xác nhận gửi cho khách</td></tr>
+            <tr><td>3</td><td><span class="state-pill" style="background:#0d2040;color:#79c0ff">Pending Approval</span></td><td>Admin nhấn "Từ chối"</td><td><span class="state-pill" style="background:#3a1a1a;color:#f78166">Rejected</span></td><td class="out-err">Email từ chối + lý do</td></tr>
+            <tr><td>4</td><td><span class="state-pill" style="background:#0d2040;color:#79c0ff">Pending Approval</span></td><td>Người dùng hủy đơn</td><td><span class="state-pill" style="background:#3a1a1a;color:#f78166">Cancelled</span></td><td class="out-err">Hoàn tiền nếu đã thanh toán</td></tr>
+            <tr><td>5</td><td><span class="state-pill" style="background:#1a3a2a;color:#3fb950">Approved</span></td><td>Kho giao hàng</td><td><span class="state-pill" style="background:#1a3a2a;color:#3fb950">Shipped</span></td><td class="out-ok">Cập nhật tracking code</td></tr>
+            <tr><td>6</td><td><span class="state-pill" style="background:#1a3a2a;color:#3fb950">Shipped</span></td><td>Khách nhận hàng</td><td><span class="state-pill" style="background:#1c2330;color:#8b949e">Delivered</span></td><td class="out-ok">Đơn hoàn tất; yêu cầu đánh giá</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label">③ Test Cases</div>
+      <div class="tc-grid">
+        <div class="tc-card pass">
+          <div class="tc-head"><span class="tc-id">TC-ORD-01</span> <span class="tag tag-pass">PASS</span> Admin duyệt đơn thành công</div>
+          <div class="tc-body">
+            <div class="tc-row"><span class="tc-label">Pre-condition</span><span class="tc-val">Đơn hàng ở trạng thái Pending Approval; admin có quyền duyệt</span></div>
+            <div class="tc-row"><span class="tc-label">Steps</span><span class="tc-val">1. Admin vào danh sách đơn → 2. Chọn đơn → 3. Nhấn "Duyệt"</span></div>
+            <div class="tc-row"><span class="tc-label">Expected</span><span class="tc-val">Đơn → Approved; email gửi khách; admin ghi log hành động</span></div>
+          </div>
+        </div>
+        <div class="tc-card fail">
+          <div class="tc-head"><span class="tc-id">TC-ORD-02</span> <span class="tag tag-fail">FAIL</span> Admin từ chối đơn</div>
+          <div class="tc-body">
+            <div class="tc-row"><span class="tc-label">Pre-condition</span><span class="tc-val">Đơn ở Pending Approval</span></div>
+            <div class="tc-row"><span class="tc-label">Steps</span><span class="tc-val">Admin chọn "Từ chối" và nhập lý do</span></div>
+            <div class="tc-row"><span class="tc-label">Expected</span><span class="tc-val">Đơn → Rejected; email từ chối + lý do gửi khách hàng</span></div>
+          </div>
+        </div>
+        <div class="tc-card fail">
+          <div class="tc-head"><span class="tc-id">TC-ORD-03</span> <span class="tag tag-fail">FAIL</span> Người dùng hủy đơn đang chờ</div>
+          <div class="tc-body">
+            <div class="tc-row"><span class="tc-label">Pre-condition</span><span class="tc-val">Đơn ở Pending; người dùng đã thanh toán trước</span></div>
+            <div class="tc-row"><span class="tc-label">Steps</span><span class="tc-val">Người dùng nhấn "Hủy đơn"</span></div>
+            <div class="tc-row"><span class="tc-label">Expected</span><span class="tc-val">Đơn → Cancelled; hoàn tiền trong 3-5 ngày; thông báo xác nhận hủy</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ BÀI 6 -->
+<section class="ex-section" id="ex6">
+  <div class="ex-header t6">
+    <div class="ex-num n6">06</div>
+    <div>
+      <div class="ex-title">Mobile Banking – Chuyển khoản</div>
+      <div class="ex-desc">Idle → Input Info → OTP Sent → OTP Verified → Transaction Success / Fail</div>
+    </div>
+  </div>
+  <div class="ex-body">
+
+    <div>
+      <div class="section-label">① State Diagram</div>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 860 200" xmlns="http://www.w3.org/2000/svg" font-family="'Be Vietnam Pro',sans-serif">
+          <defs>
+            <marker id="a6" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#f78166"/></marker>
+            <marker id="a6g" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#3fb950"/></marker>
+          </defs>
+          <rect x="10" y="80" width="80" height="40" rx="20" fill="#1c2330" stroke="#f78166" stroke-width="1.5"/>
+          <text x="50" y="104" text-anchor="middle" fill="#e6edf3" font-size="11" font-weight="600">Idle</text>
+          <rect x="140" y="80" width="100" height="40" rx="20" fill="#1c2330" stroke="#f78166" stroke-width="1.5"/>
+          <text x="190" y="104" text-anchor="middle" fill="#e6edf3" font-size="11" font-weight="600">Input Info</text>
+          <rect x="290" y="80" width="110" height="40" rx="20" fill="#1c2330" stroke="#f78166" stroke-width="1.5"/>
+          <text x="345" y="104" text-anchor="middle" fill="#e6edf3" font-size="11" font-weight="600">OTP Sent</text>
+          <rect x="450" y="80" width="120" height="40" rx="20" fill="#1c2330" stroke="#f78166" stroke-width="1.5"/>
+          <text x="510" y="104" text-anchor="middle" fill="#e6edf3" font-size="11" font-weight="600">OTP Verified</text>
+          <rect x="620" y="35" width="150" height="40" rx="20" fill="#1a3a2a" stroke="#3fb950" stroke-width="1.5"/>
+          <text x="695" y="59" text-anchor="middle" fill="#3fb950" font-size="11" font-weight="600">Transaction Success</text>
+          <rect x="620" y="130" width="130" height="40" rx="20" fill="#3a1a1a" stroke="#f78166" stroke-width="1.5"/>
+          <text x="685" y="154" text-anchor="middle" fill="#f78166" font-size="11" font-weight="600">Transaction Fail</text>
+
+          <line x1="90" y1="100" x2="138" y2="100" stroke="#f78166" stroke-width="1.5" marker-end="url(#a6)"/>
+          <line x1="240" y1="100" x2="288" y2="100" stroke="#f78166" stroke-width="1.5" marker-end="url(#a6)"/>
+          <line x1="400" y1="100" x2="448" y2="100" stroke="#f78166" stroke-width="1.5" marker-end="url(#a6)"/>
+          <path d="M570,87 L618,57" fill="none" stroke="#3fb950" stroke-width="1.5" marker-end="url(#a6g)"/>
+          <path d="M570,113 L618,143" fill="none" stroke="#f78166" stroke-width="1.5" marker-end="url(#a6)"/>
+          <!-- OTP expire → Idle -->
+          <path d="M345,80 Q345,15 190,15 Q80,15 50,78" fill="none" stroke="#f78166" stroke-width="1" stroke-dasharray="5,3" marker-end="url(#a6)"/>
+          <!-- OTP wrong → OTP Sent (retry) -->
+          <path d="M450,87 Q420,65 360,65 Q310,65 297,78" fill="none" stroke="#f78166" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#a6)"/>
+          <!-- Fail → Idle -->
+          <path d="M620,168 Q500,195 50,130" fill="none" stroke="#f78166" stroke-width="1" stroke-dasharray="5,3" marker-end="url(#a6)"/>
+
+          <text x="100" y="93" fill="#8b949e" font-size="10">Mở form</text>
+          <text x="252" y="93" fill="#8b949e" font-size="10">Xác nhận</text>
+          <text x="412" y="93" fill="#8b949e" font-size="10">Nhập OTP</text>
+          <text x="599" y="74" fill="#3fb950" font-size="10">OTP đúng</text>
+          <text x="599" y="127" fill="#f78166" font-size="10">OTP sai/hết hạn</text>
+          <text x="200" y="10" fill="#f78166" font-size="10">OTP hết hạn → reset</text>
+          <text x="330" y="58" fill="#f78166" font-size="10">OTP sai → nhập lại</text>
+        </svg>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label">② State Transition Table</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Current State</th><th>Event</th><th>Next State</th><th>Output</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td><span class="state-pill" style="background:#2a0d0d;color:#f78166">Idle</span></td><td>Mở form chuyển khoản</td><td><span class="state-pill" style="background:#2a0d0d;color:#f78166">Input Info</span></td><td class="out-info">Hiển thị form nhập số TK, số tiền</td></tr>
+            <tr><td>2</td><td><span class="state-pill" style="background:#2a0d0d;color:#f78166">Input Info</span></td><td>Nhập đủ thông tin, xác nhận</td><td><span class="state-pill" style="background:#2a0d0d;color:#f78166">OTP Sent</span></td><td class="out-info">Gửi OTP qua SMS; đếm ngược 120s</td></tr>
+            <tr><td>3</td><td><span class="state-pill" style="background:#2a0d0d;color:#f78166">OTP Sent</span></td><td>Nhập OTP đúng</td><td><span class="state-pill" style="background:#2a0d0d;color:#f78166">OTP Verified</span></td><td class="out-ok">Xử lý giao dịch</td></tr>
+            <tr><td>4</td><td><span class="state-pill" style="background:#2a0d0d;color:#f78166">OTP Sent</span></td><td>OTP sai</td><td><span class="state-pill" style="background:#2a0d0d;color:#f78166">OTP Sent</span></td><td class="out-err">Báo lỗi, cho nhập lại (tối đa 3 lần)</td></tr>
+            <tr><td>5</td><td><span class="state-pill" style="background:#2a0d0d;color:#f78166">OTP Sent</span></td><td>OTP hết hạn (120s)</td><td><span class="state-pill" style="background:#2a0d0d;color:#f78166">Idle</span></td><td class="out-err">Báo hết hạn, yêu cầu tạo lại</td></tr>
+            <tr><td>6</td><td><span class="state-pill" style="background:#2a0d0d;color:#f78166">OTP Verified</span></td><td>Giao dịch thành công</td><td><span class="state-pill" style="background:#1a3a2a;color:#3fb950">Transaction Success</span></td><td class="out-ok">Cập nhật số dư; gửi thông báo push</td></tr>
+            <tr><td>7</td><td><span class="state-pill" style="background:#2a0d0d;color:#f78166">OTP Verified</span></td><td>Giao dịch thất bại (ngân hàng từ chối)</td><td><span class="state-pill" style="background:#3a1a1a;color:#f78166">Transaction Fail</span></td><td class="out-err">Thông báo lỗi, không trừ tiền</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label">③ Test Cases</div>
+      <div class="tc-grid">
+        <div class="tc-card pass">
+          <div class="tc-head"><span class="tc-id">TC-BANK-01</span> <span class="tag tag-pass">PASS</span> Chuyển khoản OTP đúng</div>
+          <div class="tc-body">
+            <div class="tc-row"><span class="tc-label">Pre-condition</span><span class="tc-val">Tài khoản có đủ số dư; số điện thoại nhận OTP hợp lệ</span></div>
+            <div class="tc-row"><span class="tc-label">Steps</span><span class="tc-val">1. Nhập số TK đích + số tiền → 2. Xác nhận → 3. Nhập OTP đúng trong 120s</span></div>
+            <div class="tc-row"><span class="tc-label">Expected</span><span class="tc-val">Transaction Success; số dư giảm đúng; thông báo push gửi đến cả 2 TK</span></div>
+          </div>
+        </div>
+        <div class="tc-card fail">
+          <div class="tc-head"><span class="tc-id">TC-BANK-02</span> <span class="tag tag-fail">FAIL</span> OTP sai</div>
+          <div class="tc-body">
+            <div class="tc-row"><span class="tc-label">Pre-condition</span><span class="tc-val">Đang ở trạng thái OTP Sent</span></div>
+            <div class="tc-row"><span class="tc-label">Steps</span><span class="tc-val">Nhập OTP sai (000000)</span></div>
+            <div class="tc-row"><span class="tc-label">Expected</span><span class="tc-val">Báo "OTP không đúng"; ở lại OTP Sent; đếm số lần còn lại</span></div>
+          </div>
+        </div>
+        <div class="tc-card fail">
+          <div class="tc-head"><span class="tc-id">TC-BANK-03</span> <span class="tag tag-fail">FAIL</span> OTP hết hạn</div>
+          <div class="tc-body">
+            <div class="tc-row"><span class="tc-label">Pre-condition</span><span class="tc-val">OTP đã được gửi</span></div>
+            <div class="tc-row"><span class="tc-label">Steps</span><span class="tc-val">Chờ quá 120 giây rồi mới nhập OTP</span></div>
+            <div class="tc-row"><span class="tc-label">Expected</span><span class="tc-val">Thông báo "OTP hết hạn"; chuyển về Idle; không thực hiện giao dịch</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ BÀI 7 -->
+<section class="ex-section" id="ex7">
+  <div class="ex-header t7">
+    <div class="ex-num n7">07</div>
+    <div>
+      <div class="ex-title">Trình phát nhạc (Music Player)</div>
+      <div class="ex-desc">Stopped ↔ Playing ↔ Paused</div>
+    </div>
+  </div>
+  <div class="ex-body">
+
+    <div>
+      <div class="section-label">① State Diagram</div>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 600 200" xmlns="http://www.w3.org/2000/svg" font-family="'Be Vietnam Pro',sans-serif">
+          <defs>
+            <marker id="a7" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#7ee787"/></marker>
+          </defs>
+          <!-- 3 states in a triangle -->
+          <rect x="10" y="80" width="110" height="40" rx="20" fill="#1a3a2a" stroke="#7ee787" stroke-width="2"/>
+          <text x="65" y="104" text-anchor="middle" fill="#7ee787" font-size="13" font-weight="700">Stopped</text>
+          <rect x="245" y="20" width="110" height="40" rx="20" fill="#1c2330" stroke="#7ee787" stroke-width="1.5"/>
+          <text x="300" y="44" text-anchor="middle" fill="#e6edf3" font-size="13" font-weight="600">Playing</text>
+          <rect x="245" y="140" width="110" height="40" rx="20" fill="#1c2330" stroke="#7ee787" stroke-width="1.5"/>
+          <text x="300" y="164" text-anchor="middle" fill="#e6edf3" font-size="13" font-weight="600">Paused</text>
+
+          <!-- Stopped → Playing -->
+          <path d="M118,90 Q180,55 243,42" fill="none" stroke="#7ee787" stroke-width="2" marker-end="url(#a7)"/>
+          <!-- Playing → Paused -->
+          <line x1="300" y1="60" x2="300" y2="138" stroke="#7ee787" stroke-width="2" marker-end="url(#a7)"/>
+          <!-- Paused → Playing -->
+          <path d="M270,140 Q240,100 270,62" fill="none" stroke="#7ee787" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#a7)"/>
+          <!-- Playing → Stopped -->
+          <path d="M248,42 Q180,55 120,92" fill="none" stroke="#7ee787" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#a7)"/>
+          <!-- Paused → Stopped -->
+          <path d="M248,162 Q180,170 120,122" fill="none" stroke="#7ee787" stroke-width="1.5" marker-end="url(#a7)"/>
+
+          <!-- Labels -->
+          <text x="175" y="58" fill="#7ee787" font-size="11" text-anchor="middle">▶ Play</text>
+          <text x="155" y="110" fill="#7ee787" font-size="11" text-anchor="middle">⏹ Stop</text>
+          <text x="175" y="168" fill="#7ee787" font-size="11" text-anchor="middle">⏹ Stop</text>
+          <text x="316" y="103" fill="#7ee787" font-size="11">⏸ Pause</text>
+          <text x="238" y="103" fill="#7ee787" font-size="11" text-anchor="end">▶ Resume</text>
+        </svg>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label">② State Transition Table</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Current State</th><th>Event</th><th>Next State</th><th>Output</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td><span class="state-pill" style="background:#1a3a2a;color:#7ee787">Stopped</span></td><td>Nhấn Play</td><td><span class="state-pill" style="background:#1c2545;color:#7ee787">Playing</span></td><td class="out-ok">Phát nhạc từ đầu; hiển thị thanh tiến trình</td></tr>
+            <tr><td>2</td><td><span class="state-pill" style="background:#1c2545;color:#7ee787">Playing</span></td><td>Nhấn Pause</td><td><span class="state-pill" style="background:#1c2545;color:#7ee787">Paused</span></td><td class="out-info">Tạm dừng; giữ vị trí hiện tại</td></tr>
+            <tr><td>3</td><td><span class="state-pill" style="background:#1c2545;color:#7ee787">Paused</span></td><td>Nhấn Play (Resume)</td><td><span class="state-pill" style="background:#1c2545;color:#7ee787">Playing</span></td><td class="out-ok">Tiếp tục từ vị trí đã dừng</td></tr>
+            <tr><td>4</td><td><span class="state-pill" style="background:#1c2545;color:#7ee787">Playing</span></td><td>Nhấn Stop</td><td><span class="state-pill" style="background:#1a3a2a;color:#7ee787">Stopped</span></td><td class="out-info">Dừng; reset vị trí về 0:00</td></tr>
+            <tr><td>5</td><td><span class="state-pill" style="background:#1c2545;color:#7ee787">Paused</span></td><td>Nhấn Stop</td><td><span class="state-pill" style="background:#1a3a2a;color:#7ee787">Stopped</span></td><td class="out-info">Dừng; reset vị trí về 0:00</td></tr>
+            <tr><td>6</td><td><span class="state-pill" style="background:#1c2545;color:#7ee787">Playing</span></td><td>Bài nhạc kết thúc</td><td><span class="state-pill" style="background:#1a3a2a;color:#7ee787">Stopped</span></td><td class="out-ok">Tự động sang bài tiếp hoặc dừng</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label">③ Test Cases</div>
+      <div class="tc-grid">
+        <div class="tc-card pass">
+          <div class="tc-head"><span class="tc-id">TC-MUSIC-01</span> <span class="tag tag-pass">PASS</span> Play → Pause → Play → Stop</div>
+          <div class="tc-body">
+            <div class="tc-row"><span class="tc-label">Pre-condition</span><span class="tc-val">Ứng dụng mở, có bài nhạc; trạng thái Stopped</span></div>
+            <div class="tc-row"><span class="tc-label">Steps</span><span class="tc-val">1. Nhấn Play → 2. Nhấn Pause → 3. Nhấn Play → 4. Nhấn Stop</span></div>
+            <div class="tc-row"><span class="tc-label">Expected</span><span class="tc-val">Playing→Paused (giữ vị trí)→Playing (tiếp từ đó)→Stopped (về 0:00)</span></div>
+          </div>
+        </div>
+        <div class="tc-card warn">
+          <div class="tc-head"><span class="tc-id">TC-MUSIC-02</span> <span class="tag tag-warn">EDGE</span> Nhấn Pause khi đang Stopped</div>
+          <div class="tc-body">
+            <div class="tc-row"><span class="tc-label">Pre-condition</span><span class="tc-val">Trạng thái Stopped</span></div>
+            <div class="tc-row"><span class="tc-label">Steps</span><span class="tc-val">Nhấn nút Pause</span></div>
+            <div class="tc-row"><span class="tc-label">Expected</span><span class="tc-val">Không có hành động; trạng thái vẫn Stopped; nút Pause bị disabled</span></div>
+          </div>
+        </div>
+        <div class="tc-card pass">
+          <div class="tc-head"><span class="tc-id">TC-MUSIC-03</span> <span class="tag tag-pass">PASS</span> Bài nhạc kết thúc tự động</div>
+          <div class="tc-body">
+            <div class="tc-row"><span class="tc-label">Pre-condition</span><span class="tc-val">Đang Playing, bài nhạc gần kết thúc</span></div>
+            <div class="tc-row"><span class="tc-label">Steps</span><span class="tc-val">Chờ bài nhạc phát đến hết</span></div>
+            <div class="tc-row"><span class="tc-label">Expected</span><span class="tc-val">Tự động → Stopped; thanh tiến trình về 0; bài tiếp theo phát nếu có hàng đợi</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ BÀI 8 -->
+<section class="ex-section" id="ex8">
+  <div class="ex-header t8">
+    <div class="ex-num n8">08</div>
+    <div>
+      <div class="ex-title">Đặt vé máy bay Online</div>
+      <div class="ex-desc">Search → Select Flight → Enter Info → Payment → Ticket Issued / Payment Failed</div>
+    </div>
+  </div>
+  <div class="ex-body">
+
+    <div>
+      <div class="section-label">① State Diagram</div>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 860 200" xmlns="http://www.w3.org/2000/svg" font-family="'Be Vietnam Pro',sans-serif">
+          <defs>
+            <marker id="a8" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#e3b341"/></marker>
+            <marker id="a8r" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#f78166"/></marker>
+          </defs>
+          <rect x="10" y="80" width="90" height="40" rx="20" fill="#1c2330" stroke="#e3b341" stroke-width="1.5"/>
+          <text x="55" y="104" text-anchor="middle" fill="#e6edf3" font-size="11" font-weight="600">Search</text>
+          <rect x="150" y="80" width="120" height="40" rx="20" fill="#1c2330" stroke="#e3b341" stroke-width="1.5"/>
+          <text x="210" y="104" text-anchor="middle" fill="#e6edf3" font-size="11" font-weight="600">Select Flight</text>
+          <rect x="320" y="80" width="110" height="40" rx="20" fill="#1c2330" stroke="#e3b341" stroke-width="1.5"/>
+          <text x="375" y="104" text-anchor="middle" fill="#e6edf3" font-size="11" font-weight="600">Enter Info</text>
+          <rect x="480" y="80" width="100" height="40" rx="20" fill="#1c2330" stroke="#e3b341" stroke-width="1.5"/>
+          <text x="530" y="104" text-anchor="middle" fill="#e6edf3" font-size="11" font-weight="600">Payment</text>
+          <rect x="630" y="30" width="120" height="40" rx="20" fill="#1a3a2a" stroke="#3fb950" stroke-width="1.5"/>
+          <text x="690" y="54" text-anchor="middle" fill="#3fb950" font-size="11" font-weight="600">Ticket Issued</text>
+          <rect x="630" y="140" width="130" height="40" rx="20" fill="#3a1a1a" stroke="#f78166" stroke-width="1.5"/>
+          <text x="695" y="164" text-anchor="middle" fill="#f78166" font-size="11" font-weight="600">Payment Failed</text>
+
+          <line x1="100" y1="100" x2="148" y2="100" stroke="#e3b341" stroke-width="1.5" marker-end="url(#a8)"/>
+          <line x1="270" y1="100" x2="318" y2="100" stroke="#e3b341" stroke-width="1.5" marker-end="url(#a8)"/>
+          <line x1="430" y1="100" x2="478" y2="100" stroke="#e3b341" stroke-width="1.5" marker-end="url(#a8)"/>
+          <path d="M580,87 L628,52" fill="none" stroke="#3fb950" stroke-width="1.5" marker-end="url(#a8)"/>
+          <path d="M580,113 L628,152" fill="none" stroke="#f78166" stroke-width="1.5" marker-end="url(#a8r)"/>
+          <!-- Retry -->
+          <path d="M630,168 Q560,195 480,120" fill="none" stroke="#f78166" stroke-width="1" stroke-dasharray="5,3" marker-end="url(#a8r)"/>
+
+          <text x="120" y="93" fill="#8b949e" font-size="10">Tìm chuyến</text>
+          <text x="290" y="93" fill="#8b949e" font-size="10">Chọn vé</text>
+          <text x="450" y="93" fill="#8b949e" font-size="10">Điền thông tin</text>
+          <text x="610" y="74" fill="#3fb950" font-size="10">TT thành công</text>
+          <text x="608" y="133" fill="#f78166" font-size="10">TT thất bại</text>
+          <text x="540" y="192" fill="#f78166" font-size="10">Thử lại</text>
+        </svg>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label">② State Transition Table</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Current State</th><th>Event</th><th>Next State</th><th>Output</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td><span class="state-pill" style="background:#2a2010;color:#e3b341">Search</span></td><td>Nhập điểm đi/đến, ngày bay; nhấn Tìm</td><td><span class="state-pill" style="background:#2a2010;color:#e3b341">Select Flight</span></td><td class="out-info">Hiển thị danh sách chuyến bay</td></tr>
+            <tr><td>2</td><td><span class="state-pill" style="background:#2a2010;color:#e3b341">Select Flight</span></td><td>Chọn chuyến bay</td><td><span class="state-pill" style="background:#2a2010;color:#e3b341">Enter Info</span></td><td class="out-info">Form nhập thông tin hành khách</td></tr>
+            <tr><td>3</td><td><span class="state-pill" style="background:#2a2010;color:#e3b341">Enter Info</span></td><td>Nhập xong, tiếp tục</td><td><span class="state-pill" style="background:#2a2010;color:#e3b341">Payment</span></td><td class="out-info">Hiển thị trang thanh toán</td></tr>
+            <tr><td>4</td><td><span class="state-pill" style="background:#2a2010;color:#e3b341">Payment</span></td><td>Thanh toán thành công</td><td><span class="state-pill" style="background:#1a3a2a;color:#3fb950">Ticket Issued</span></td><td class="out-ok">Email vé; mã booking; xác nhận SMS</td></tr>
+            <tr><td>5</td><td><span class="state-pill" style="background:#2a2010;color:#e3b341">Payment</span></td><td>Thanh toán thất bại</td><td><span class="state-pill" style="background:#3a1a1a;color:#f78166">Payment Failed</span></td><td class="out-err">Thông báo lỗi; giữ ghế 15 phút</td></tr>
+            <tr><td>6</td><td><span class="state-pill" style="background:#3a1a1a;color:#f78166">Payment Failed</span></td><td>Thử lại thanh toán</td><td><span class="state-pill" style="background:#2a2010;color:#e3b341">Payment</span></td><td class="out-info">Quay lại trang thanh toán</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label">③ Test Cases</div>
+      <div class="tc-grid">
+        <div class="tc-card pass">
+          <div class="tc-head"><span class="tc-id">TC-FLIGHT-01</span> <span class="tag tag-pass">PASS</span> Đặt vé và thanh toán thành công</div>
+          <div class="tc-body">
+            <div class="tc-row"><span class="tc-label">Pre-condition</span><span class="tc-val">Hệ thống hoạt động; thẻ thanh toán hợp lệ; còn ghế</span></div>
+            <div class="tc-row"><span class="tc-label">Steps</span><span class="tc-val">1. Tìm HAN→SGN ngày 15/7 → 2. Chọn chuyến VN201 → 3. Điền thông tin → 4. Thanh toán bằng thẻ</span></div>
+            <div class="tc-row"><span class="tc-label">Expected</span><span class="tc-val">Ticket Issued; nhận email vé + mã booking; ghế được xác nhận</span></div>
+          </div>
+        </div>
+        <div class="tc-card fail">
+          <div class="tc-head"><span class="tc-id">TC-FLIGHT-02</span> <span class="tag tag-fail">FAIL</span> Thanh toán thẻ bị từ chối</div>
+          <div class="tc-body">
+            <div class="tc-row"><span class="tc-label">Pre-condition</span><span class="tc-val">Thẻ không đủ số dư hoặc bị khóa</span></div>
+            <div class="tc-row"><span class="tc-label">Steps</span><span class="tc-val">Điền thẻ có số dư không đủ → Xác nhận thanh toán</span></div>
+            <div class="tc-row"><span class="tc-label">Expected</span><span class="tc-val">Payment Failed; thông báo lỗi cụ thể; ghế được giữ 15 phút để thử lại</span></div>
+          </div>
+        </div>
+        <div class="tc-card warn">
+          <div class="tc-head"><span class="tc-id">TC-FLIGHT-03</span> <span class="tag tag-warn">EDGE</span> Thử lại sau khi thất bại</div>
+          <div class="tc-body">
+            <div class="tc-row"><span class="tc-label">Pre-condition</span><span class="tc-val">Đang ở Payment Failed; trong 15 phút giữ ghế</span></div>
+            <div class="tc-row"><span class="tc-label">Steps</span><span class="tc-val">Nhấn "Thử lại" → Nhập thẻ khác hợp lệ → Xác nhận</span></div>
+            <div class="tc-row"><span class="tc-label">Expected</span><span class="tc-val">Quay về Payment → Ticket Issued thành công với ghế đã giữ</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ BÀI 9 -->
+<section class="ex-section" id="ex9">
+  <div class="ex-header t9">
+    <div class="ex-num n9">09</div>
+    <div>
+      <div class="ex-title">Form Đăng ký</div>
+      <div class="ex-desc">Empty Form → User Input → Validation Passed → Submit Success / Submit Fail</div>
+    </div>
+  </div>
+  <div class="ex-body">
+
+    <div>
+      <div class="section-label">① State Diagram</div>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 820 200" xmlns="http://www.w3.org/2000/svg" font-family="'Be Vietnam Pro',sans-serif">
+          <defs>
+            <marker id="a9" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#a5d8ff"/></marker>
+            <marker id="a9r" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#f78166"/></marker>
+          </defs>
+          <rect x="10" y="80" width="110" height="40" rx="20" fill="#1c2330" stroke="#a5d8ff" stroke-width="1.5"/>
+          <text x="65" y="104" text-anchor="middle" fill="#e6edf3" font-size="11" font-weight="600">Empty Form</text>
+          <rect x="170" y="80" width="110" height="40" rx="20" fill="#1c2330" stroke="#a5d8ff" stroke-width="1.5"/>
+          <text x="225" y="104" text-anchor="middle" fill="#e6edf3" font-size="11" font-weight="600">User Input</text>
+          <rect x="330" y="80" width="140" height="40" rx="20" fill="#1c2330" stroke="#a5d8ff" stroke-width="1.5"/>
+          <text x="400" y="104" text-anchor="middle" fill="#e6edf3" font-size="11" font-weight="600">Validation Passed</text>
+          <rect x="520" y="30" width="130" height="40" rx="20" fill="#1a3a2a" stroke="#3fb950" stroke-width="1.5"/>
+          <text x="585" y="54" text-anchor="middle" fill="#3fb950" font-size="11" font-weight="600">Submit Success</text>
+          <rect x="520" y="140" width="120" height="40" rx="20" fill="#3a1a1a" stroke="#f78166" stroke-width="1.5"/>
+          <text x="580" y="164" text-anchor="middle" fill="#f78166" font-size="11" font-weight="600">Submit Fail</text>
+          <!-- Validation Error state -->
+          <rect x="330" y="155" width="130" height="35" rx="17" fill="#2a1a1a" stroke="#f78166" stroke-width="1"/>
+          <text x="395" y="176" text-anchor="middle" fill="#f78166" font-size="10">Validation Error</text>
+
+          <line x1="120" y1="100" x2="168" y2="100" stroke="#a5d8ff" stroke-width="1.5" marker-end="url(#a9)"/>
+          <line x1="280" y1="100" x2="328" y2="100" stroke="#a5d8ff" stroke-width="1.5" marker-end="url(#a9)"/>
+          <path d="M470,87 L518,50" fill="none" stroke="#3fb950" stroke-width="1.5" marker-end="url(#a9)"/>
+          <path d="M470,113 L518,152" fill="none" stroke="#f78166" stroke-width="1.5" marker-end="url(#a9r)"/>
+          <!-- Input → Validation Error -->
+          <path d="M225,120 Q225,175 328,168" fill="none" stroke="#f78166" stroke-width="1.5" marker-end="url(#a9r)"/>
+          <!-- Validation Error → User Input (fix) -->
+          <path d="M330,163 Q280,155 240,122" fill="none" stroke="#f78166" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#a9r)"/>
+
+          <text x="140" y="93" fill="#8b949e" font-size="10">Bắt đầu nhập</text>
+          <text x="300" y="93" fill="#8b949e" font-size="10">Submit</text>
+          <text x="498" y="74" fill="#3fb950" font-size="10">Hợp lệ</text>
+          <text x="495" y="133" fill="#f78166" font-size="10">Lỗi server</text>
+          <text x="248" y="163" fill="#f78166" font-size="10">Dữ liệu lỗi</text>
+          <text x="280" y="152" fill="#f78166" font-size="10">Sửa lại</text>
+        </svg>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label">② State Transition Table</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Current State</th><th>Event</th><th>Next State</th><th>Output</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td><span class="state-pill" style="background:#0d1a2a;color:#a5d8ff">Empty Form</span></td><td>Người dùng bắt đầu nhập</td><td><span class="state-pill" style="background:#0d1a2a;color:#a5d8ff">User Input</span></td><td class="out-info">Highlight trường đang nhập</td></tr>
+            <tr><td>2</td><td><span class="state-pill" style="background:#0d1a2a;color:#a5d8ff">User Input</span></td><td>Nhập sai định dạng (email, SĐT)</td><td><span class="state-pill" style="background:#3a1a1a;color:#f78166">Validation Error</span></td><td class="out-err">Hiện lỗi inline bên dưới trường</td></tr>
+            <tr><td>3</td><td><span class="state-pill" style="background:#3a1a1a;color:#f78166">Validation Error</span></td><td>Người dùng sửa lại</td><td><span class="state-pill" style="background:#0d1a2a;color:#a5d8ff">User Input</span></td><td class="out-info">Xóa thông báo lỗi</td></tr>
+            <tr><td>4</td><td><span class="state-pill" style="background:#0d1a2a;color:#a5d8ff">User Input</span></td><td>Nhấn Submit – dữ liệu hợp lệ</td><td><span class="state-pill" style="background:#0d1a2a;color:#a5d8ff">Validation Passed</span></td><td class="out-ok">Spinner loading; gửi API</td></tr>
+            <tr><td>5</td><td><span class="state-pill" style="background:#0d1a2a;color:#a5d8ff">Validation Passed</span></td><td>Server phản hồi thành công</td><td><span class="state-pill" style="background:#1a3a2a;color:#3fb950">Submit Success</span></td><td class="out-ok">Thông báo thành công; redirect</td></tr>
+            <tr><td>6</td><td><span class="state-pill" style="background:#0d1a2a;color:#a5d8ff">Validation Passed</span></td><td>Server báo lỗi (email đã tồn tại)</td><td><span class="state-pill" style="background:#3a1a1a;color:#f78166">Submit Fail</span></td><td class="out-err">Hiện lỗi từ server</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label">③ Test Cases</div>
+      <div class="tc-grid">
+        <div class="tc-card pass">
+          <div class="tc-head"><span class="tc-id">TC-FORM-01</span> <span class="tag tag-pass">PASS</span> Đăng ký dữ liệu hợp lệ</div>
+          <div class="tc-body">
+            <div class="tc-row"><span class="tc-label">Pre-condition</span><span class="tc-val">Email chưa tồn tại trong hệ thống</span></div>
+            <div class="tc-row"><span class="tc-label">Steps</span><span class="tc-val">1. Nhập họ tên: Nguyen Van A → 2. Email: test@gmail.com → 3. SĐT: 0912345678 → 4. Mật khẩu ≥8 ký tự → 5. Submit</span></div>
+            <div class="tc-row"><span class="tc-label">Expected</span><span class="tc-val">Submit Success; thông báo "Đăng ký thành công!"; nhận email xác nhận</span></div>
+          </div>
+        </div>
+        <div class="tc-card fail">
+          <div class="tc-head"><span class="tc-id">TC-FORM-02</span> <span class="tag tag-fail">FAIL</span> Email sai định dạng</div>
+          <div class="tc-body">
+            <div class="tc-row"><span class="tc-label">Pre-condition</span><span class="tc-val">Form trống</span></div>
+            <div class="tc-row"><span class="tc-label">Steps</span><span class="tc-val">Nhập email: "abc@" (thiếu domain) → Submit</span></div>
+            <div class="tc-row"><span class="tc-label">Expected</span><span class="tc-val">Validation Error; lỗi "Email không hợp lệ" hiển thị ngay dưới trường; không gửi API</span></div>
+          </div>
+        </div>
+        <div class="tc-card fail">
+          <div class="tc-head"><span class="tc-id">TC-FORM-03</span> <span class="tag tag-fail">FAIL</span> Email đã tồn tại</div>
+          <div class="tc-body">
+            <div class="tc-row"><span class="tc-label">Pre-condition</span><span class="tc-val">Email đã được đăng ký trước đó</span></div>
+            <div class="tc-row"><span class="tc-label">Steps</span><span class="tc-val">Nhập đúng mọi trường, dùng email đã có → Submit</span></div>
+            <div class="tc-row"><span class="tc-label">Expected</span><span class="tc-val">Submit Fail; lỗi "Email đã được sử dụng"; gợi ý Đăng nhập</span></div>
+          </div>
+        </div>
+        <div class="tc-card fail">
+          <div class="tc-head"><span class="tc-id">TC-FORM-04</span> <span class="tag tag-fail">FAIL</span> Để trống trường bắt buộc</div>
+          <div class="tc-body">
+            <div class="tc-row"><span class="tc-label">Pre-condition</span><span class="tc-val">Form trống</span></div>
+            <div class="tc-row"><span class="tc-label">Steps</span><span class="tc-val">Không nhập gì → Nhấn Submit</span></div>
+            <div class="tc-row"><span class="tc-label">Expected</span><span class="tc-val">Validation Error tất cả trường; highlight đỏ; nút Submit disabled</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ BÀI 10 -->
+<section class="ex-section" id="ex10">
+  <div class="ex-header t10">
+    <div class="ex-num n10">10</div>
+    <div>
+      <div class="ex-title">Ứng dụng Chat</div>
+      <div class="ex-desc">Offline → Online → Typing → Message Sent / Received → Logged Out</div>
+    </div>
+  </div>
+  <div class="ex-body">
+
+    <div>
+      <div class="section-label">① State Diagram</div>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 820 240" xmlns="http://www.w3.org/2000/svg" font-family="'Be Vietnam Pro',sans-serif">
+          <defs>
+            <marker id="a10" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ff9f43"/></marker>
+            <marker id="a10r" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#8b949e"/></marker>
+          </defs>
+          <rect x="10" y="95" width="100" height="40" rx="20" fill="#2a1a1a" stroke="#8b949e" stroke-width="1.5"/>
+          <text x="60" y="119" text-anchor="middle" fill="#8b949e" font-size="12" font-weight="600">Offline</text>
+          <rect x="160" y="95" width="100" height="40" rx="20" fill="#1c2330" stroke="#ff9f43" stroke-width="1.5"/>
+          <text x="210" y="119" text-anchor="middle" fill="#ff9f43" font-size="12" font-weight="600">Online</text>
+          <rect x="320" y="45" width="100" height="40" rx="20" fill="#1c2330" stroke="#ff9f43" stroke-width="1.5"/>
+          <text x="370" y="69" text-anchor="middle" fill="#e6edf3" font-size="12" font-weight="600">Typing</text>
+          <rect x="480" y="45" width="140" height="40" rx="20" fill="#1a3a2a" stroke="#3fb950" stroke-width="1.5"/>
+          <text x="550" y="69" text-anchor="middle" fill="#3fb950" font-size="12" font-weight="600">Message Sent</text>
+          <rect x="480" y="145" width="150" height="40" rx="20" fill="#1c2545" stroke="#79c0ff" stroke-width="1.5"/>
+          <text x="555" y="169" text-anchor="middle" fill="#79c0ff" font-size="12" font-weight="600">Message Received</text>
+          <rect x="680" y="95" width="120" height="40" rx="20" fill="#2a1a1a" stroke="#8b949e" stroke-width="1.5"/>
+          <text x="740" y="119" text-anchor="middle" fill="#8b949e" font-size="12" font-weight="600">Logged Out</text>
+
+          <!-- Arrows -->
+          <line x1="110" y1="115" x2="158" y2="115" stroke="#ff9f43" stroke-width="1.5" marker-end="url(#a10)"/>
+          <!-- Online → Typing -->
+          <path d="M220,95 Q270,70 318,67" fill="none" stroke="#ff9f43" stroke-width="1.5" marker-end="url(#a10)"/>
+          <!-- Online → Message Received (others message) -->
+          <path d="M260,115 Q370,160 478,162" fill="none" stroke="#79c0ff" stroke-width="1.5" marker-end="url(#a10)"/>
+          <!-- Typing → Message Sent -->
+          <line x1="420" y1="65" x2="478" y2="65" stroke="#3fb950" stroke-width="1.5" marker-end="url(#a10)"/>
+          <!-- Typing → Online (cancel) -->
+          <path d="M335,85 Q280,100 265,120" fill="none" stroke="#ff9f43" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#a10)"/>
+          <!-- Sent → Online -->
+          <path d="M550,45 Q600,20 750,20 Q800,20 810,95" fill="none" stroke="#3fb950" stroke-width="1" stroke-dasharray="5,3" marker-end="url(#a10)"/>
+          <!-- Online → Logged Out -->
+          <path d="M260,115 Q460,115 678,115" fill="none" stroke="#8b949e" stroke-width="1.5" marker-end="url(#a10r)"/>
+          <!-- Logged Out → Offline -->
+          <path d="M740,135 Q740,210 110,135" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="5,3" marker-end="url(#a10r)"/>
+          <!-- Message Sent → Online pending delivery (offline person) -->
+          <path d="M630,65 Q660,90 680,107" fill="none" stroke="#3fb950" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#a10)"/>
+
+          <text x="120" y="108" fill="#ff9f43" font-size="10">Đăng nhập</text>
+          <text x="245" y="80" fill="#ff9f43" font-size="10">Gõ tin</text>
+          <text x="445" y="58" fill="#3fb950" font-size="10">Gửi</text>
+          <text x="290" y="155" fill="#79c0ff" font-size="10">Nhận tin nhắn</text>
+          <text x="440" y="112" fill="#8b949e" font-size="10">Đăng xuất</text>
+          <text x="326" y="97" fill="#ff9f43" font-size="9">Hủy</text>
+        </svg>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label">② State Transition Table</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Current State</th><th>Event</th><th>Next State</th><th>Output</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td><span class="state-pill" style="background:#1a0d0d;color:#8b949e">Offline</span></td><td>Đăng nhập thành công</td><td><span class="state-pill" style="background:#2a1805;color:#ff9f43">Online</span></td><td class="out-ok">Trạng thái "Online" hiển thị cho bạn bè</td></tr>
+            <tr><td>2</td><td><span class="state-pill" style="background:#2a1805;color:#ff9f43">Online</span></td><td>Bắt đầu gõ tin nhắn</td><td><span class="state-pill" style="background:#2a1805;color:#ff9f43">Typing</span></td><td class="out-info">"Đang nhập..." hiển thị bên nhận</td></tr>
+            <tr><td>3</td><td><span class="state-pill" style="background:#2a1805;color:#ff9f43">Typing</span></td><td>Nhấn Gửi</td><td><span class="state-pill" style="background:#1a3a2a;color:#3fb950">Message Sent</span></td><td class="out-ok">Tin nhắn gửi; dấu tích gửi thành công</td></tr>
+            <tr><td>4</td><td><span class="state-pill" style="background:#2a1805;color:#ff9f43">Online</span></td><td>Nhận tin nhắn mới</td><td><span class="state-pill" style="background:#0d1a2a;color:#79c0ff">Message Received</span></td><td class="out-info">Thông báo push, badge số đếm +1</td></tr>
+            <tr><td>5</td><td><span class="state-pill" style="background:#1a3a2a;color:#3fb950">Message Sent</span></td><td>Người nhận đang Offline</td><td><span class="state-pill" style="background:#2a1805;color:#ff9f43">Online</span></td><td class="out-info">Tin nhắn lưu hàng đợi; dấu tích 1 (sent)</td></tr>
+            <tr><td>6</td><td><span class="state-pill" style="background:#2a1805;color:#ff9f43">Online</span></td><td>Đăng xuất</td><td><span class="state-pill" style="background:#1a0d0d;color:#8b949e">Logged Out</span></td><td class="out-info">Trạng thái chuyển Offline cho bạn bè thấy</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label">③ Test Cases</div>
+      <div class="tc-grid">
+        <div class="tc-card pass">
+          <div class="tc-head"><span class="tc-id">TC-CHAT-01</span> <span class="tag tag-pass">PASS</span> Gửi tin khi cả 2 Online</div>
+          <div class="tc-body">
+            <div class="tc-row"><span class="tc-label">Pre-condition</span><span class="tc-val">Cả User A và User B đều Online</span></div>
+            <div class="tc-row"><span class="tc-label">Steps</span><span class="tc-val">1. User A gõ tin → 2. User B thấy "Đang nhập..." → 3. User A gửi</span></div>
+            <div class="tc-row"><span class="tc-label">Expected</span><span class="tc-val">Message Sent ở A; Message Received ở B; dấu tích đôi (delivered + read)</span></div>
+          </div>
+        </div>
+        <div class="tc-card fail">
+          <div class="tc-head"><span class="tc-id">TC-CHAT-02</span> <span class="tag tag-fail">FAIL</span> Gửi tin khi người nhận Offline</div>
+          <div class="tc-body">
+            <div class="tc-row"><span class="tc-label">Pre-condition</span><span class="tc-val">User A Online; User B Offline</span></div>
+            <div class="tc-row"><span class="tc-label">Steps</span><span class="tc-val">User A gửi tin nhắn cho User B đang Offline</span></div>
+            <div class="tc-row"><span class="tc-label">Expected</span><span class="tc-val">Message Sent hiện dấu tích 1 (chỉ sent); khi B online lại sẽ nhận và dấu tích thành đôi</span></div>
+          </div>
+        </div>
+        <div class="tc-card warn">
+          <div class="tc-head"><span class="tc-id">TC-CHAT-03</span> <span class="tag tag-warn">EDGE</span> Typing nhưng không gửi</div>
+          <div class="tc-body">
+            <div class="tc-row"><span class="tc-label">Pre-condition</span><span class="tc-val">User A Online</span></div>
+            <div class="tc-row"><span class="tc-label">Steps</span><span class="tc-val">User A gõ tin → xóa hết nội dung → không gửi</span></div>
+            <div class="tc-row"><span class="tc-label">Expected</span><span class="tc-val">Trở về Online; "Đang nhập..." biến mất ở phía người nhận sau 3-5 giây</span></div>
+          </div>
+        </div>
+        <div class="tc-card fail">
+          <div class="tc-head"><span class="tc-id">TC-CHAT-04</span> <span class="tag tag-fail">FAIL</span> Gửi tin khi mất mạng</div>
+          <div class="tc-body">
+            <div class="tc-row"><span class="tc-label">Pre-condition</span><span class="tc-val">User A đang Online, mất kết nối internet đột ngột</span></div>
+            <div class="tc-row"><span class="tc-label">Steps</span><span class="tc-val">Ngắt mạng → gửi tin nhắn</span></div>
+            <div class="tc-row"><span class="tc-label">Expected</span><span class="tc-val">Tin vào hàng đợi; icon lỗi (dấu !); tự gửi lại khi có mạng; trạng thái A chuyển Offline</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+</div><!-- /exercises -->
+
+<footer>
+  Tài liệu Kiểm thử Phần mềm – State-Based Testing · 10 Bài tập thực hành<br>
+  State Diagram · State Transition Table · Test Cases
+</footer>
+
+</body>
+</html>
